@@ -86,6 +86,23 @@ class AuthenticationAndUserModelTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='bad_pass').exists())
 
+    def test_registration_empty_student_id_shows_validation_error(self):
+        response = self.client.post(reverse('accounts:register'), {
+            'role': User.ROLE_STUDENT,
+            'first_name': 'piyush',
+            'last_name': '',
+            'username': 'piyush1',
+            'email': 'piyush@gmail.com',
+            'student_id': '',
+            'institution': self.institution.pk,
+            'department': self.department.pk,
+            'password': 'SecurePassWord789!',
+            'confirm_password': 'SecurePassWord789!',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Student Roll Number / Student ID is required for student registration.")
+        self.assertFalse(User.objects.filter(username='piyush1').exists())
+
     def test_login_with_username(self):
         response = self.client.post(reverse('accounts:login'), {
             'username_or_email': 'john_student',

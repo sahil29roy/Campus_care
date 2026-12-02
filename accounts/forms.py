@@ -69,15 +69,15 @@ class UserRegistrationForm(forms.ModelForm):
         self.fields['institution'].required = False
 
     def clean_email(self):
-        email = self.cleaned_data.get('email', '').strip().lower()
+        email = (self.cleaned_data.get('email') or '').strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError("An account with this email address already exists.")
         return email
 
     def clean_username(self):
-        username = self.cleaned_data.get('username', '').strip()
+        username = (self.cleaned_data.get('username') or '').strip()
         if not username:
-            email = self.cleaned_data.get('email', '').strip()
+            email = (self.cleaned_data.get('email') or '').strip()
             if email:
                 base_username = email.split('@')[0].lower()
                 username = base_username
@@ -93,7 +93,7 @@ class UserRegistrationForm(forms.ModelForm):
 
     def clean_student_id(self):
         role = self.cleaned_data.get('role') or User.ROLE_STUDENT
-        student_id = self.cleaned_data.get('student_id', '').strip()
+        student_id = (self.cleaned_data.get('student_id') or '').strip()
         if role == User.ROLE_STUDENT and not student_id:
             raise ValidationError("Student Roll Number / Student ID is required for student registration.")
         if student_id and User.objects.filter(student_id__iexact=student_id).exists():
@@ -179,7 +179,7 @@ class UserLoginForm(forms.Form):
         super().__init__(*args, **kwargs)
 
     def clean(self):
-        username_or_email = self.cleaned_data.get('username_or_email', '').strip()
+        username_or_email = (self.cleaned_data.get('username_or_email') or '').strip()
         password = self.cleaned_data.get('password')
 
         if username_or_email and password:
